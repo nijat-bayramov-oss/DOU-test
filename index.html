@@ -127,6 +127,122 @@
         scroll-behavior: auto !important;
       }
     }
+
+    /* Тёплая дизайн-система для студента и преподавателя */
+    :root {
+      color-scheme: light;
+      --ui-cream: #FAF7F3;
+      --ui-paper: #FFFFFF;
+      --ui-ink: #29251F;
+      --ui-muted: #746D64;
+      --ui-orange: #E96B22;
+      --ui-orange-dark: #C95316;
+      --ui-peach: #FFE8D8;
+      --ui-mint: #26A879;
+      --ui-mint-soft: #E5F5EE;
+      --ui-line: #EAE2D9;
+      --ui-shadow: 0 14px 36px rgba(77, 52, 29, .08);
+    }
+    html { background: var(--ui-cream); }
+    body {
+      background: var(--ui-cream);
+      color: var(--ui-ink);
+      background-image: radial-gradient(ellipse at 12% 0%, rgba(255, 232, 216, .58), transparent 34rem);
+    }
+    body::selection { background: var(--ui-peach); color: var(--ui-ink); }
+    .bg-prosecutor-navy, .bg-prosecutor-dark { background-color: var(--ui-orange) !important; }
+    .bg-prosecutor-blue { background-color: var(--ui-orange-dark) !important; }
+    .text-prosecutor-navy, .text-prosecutor-blue { color: var(--ui-orange-dark) !important; }
+    .border-prosecutor-navy { border-color: var(--ui-orange) !important; }
+    .border-prosecutor-gold { border-color: var(--ui-orange) !important; }
+    .text-prosecutor-gold { color: #FFE9D9 !important; }
+    .bg-prosecutor-gold\/20 { background-color: rgba(255, 232, 216, .28) !important; }
+    .hover\:bg-prosecutor-blue:hover { background-color: var(--ui-orange-dark) !important; }
+    .bg-slate-50 { background-color: #FCFAF7; }
+    .bg-slate-100 { background-color: #F3EEE8; }
+    .border-slate-100, .border-slate-200, .border-slate-300 { border-color: var(--ui-line); }
+    .text-slate-900, .text-slate-800 { color: #332E28; }
+    .text-slate-700 { color: #514A42; }
+    .text-slate-600, .text-slate-500 { color: var(--ui-muted); }
+    .app-header {
+      background-color: rgba(255, 255, 255, .96);
+      color: var(--ui-ink);
+      border-bottom: 1px solid var(--ui-line);
+      box-shadow: 0 5px 20px rgba(77, 52, 29, .05);
+      backdrop-filter: blur(12px);
+    }
+    .app-header.is-scrolled { box-shadow: 0 8px 24px rgba(77, 52, 29, .1); }
+    .app-header .text-white { color: var(--ui-ink); }
+    .app-header .text-prosecutor-gold { color: var(--ui-orange-dark) !important; }
+    .app-header .border-prosecutor-gold { border-color: var(--ui-orange) !important; }
+    main { width: 100%; }
+    #screen-register, #screen-quiz, #screen-results, #screen-teacher { width: min(100%, 1180px); }
+    #screen-register > div, #screen-quiz > div, #screen-results > div,
+    #screen-teacher > div, #teacher-tab-journal > div, #teacher-tab-questions > div,
+    #teacher-tab-settings > div {
+      border-color: var(--ui-line);
+      box-shadow: var(--ui-shadow);
+    }
+    #screen-register .bg-white, #screen-quiz .bg-white, #screen-results .bg-white,
+    #screen-teacher .bg-white, #teacher-tab-journal .bg-white,
+    #teacher-tab-questions .bg-white, #teacher-tab-settings .bg-white,
+    #modal-teacher-login .bg-white, #modal-question-editor .bg-white,
+    #modal-student-detail .bg-white { border-color: var(--ui-line); }
+    .answer-option:hover { border-color: #F2B58E; background-color: #FFF9F4; }
+    .answer-option:has(input:checked) { border-color: var(--ui-orange); background-color: #FFF4EB; }
+    .answer-option:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(233, 107, 34, .18); }
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+      border-color: #DED5CB;
+      border-radius: 12px;
+      background-color: #FFFEFC;
+      color: var(--ui-ink);
+    }
+    input:not([type="checkbox"]):not([type="radio"]):focus,
+    select:focus, textarea:focus {
+      border-color: var(--ui-orange) !important;
+      --tw-ring-color: rgba(233, 107, 34, .24) !important;
+    }
+    button { transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease; }
+    button.bg-prosecutor-navy, button.bg-prosecutor-blue { box-shadow: 0 7px 16px rgba(201, 83, 22, .16); }
+    button.bg-prosecutor-navy:hover, button.bg-prosecutor-blue:hover { transform: translateY(-1px); }
+    .teacher-tab-btn.bg-prosecutor-navy { background: var(--ui-orange) !important; color: #fff !important; }
+    .teacher-tab-btn:not(.bg-prosecutor-navy) { background: #FFFDFC; border: 1px solid var(--ui-line); }
+    .teacher-tab-btn:not(.bg-prosecutor-navy):hover { background: var(--ui-peach); }
+    #progress-bar-fill { background: linear-gradient(90deg, #E96B22, #F29B55); }
+    #timer-box { border-color: #F5C39F; background: #FFF4EB; color: #A74415; }
+    .doc-paper { border-color: var(--ui-line); box-shadow: 0 8px 24px rgba(77, 52, 29, .08); }
+    #screen-teacher table { min-width: 680px; }
+    #screen-teacher .overflow-x-auto { border: 1px solid var(--ui-line); border-radius: 14px; }
+    ::-webkit-scrollbar-track { background: #F3EEE8; }
+    ::-webkit-scrollbar-thumb { background: #D8C9BA; border-color: #F3EEE8; }
+    ::-webkit-scrollbar-thumb:hover { background: #BCA58F; }
+    :focus-visible { outline-color: var(--ui-orange); }
+    @media (max-width: 640px) {
+      body { font-size: 15px; }
+      main { padding-left: 14px !important; padding-right: 14px !important; }
+      #app-header { position: sticky; top: 0; z-index: 30; }
+      #app-header > div { padding-left: 14px; padding-right: 14px; }
+      #screen-register, #screen-quiz, #screen-results, #screen-teacher { gap: 16px; }
+      #screen-register [class*="p-6"], #screen-quiz [class*="p-6"],
+      #screen-results [class*="p-6"], #screen-teacher [class*="p-6"] { padding: 16px; }
+      #screen-teacher .teacher-tab-btn { min-width: 100%; }
+      #screen-teacher > div:first-child { flex-direction: column; align-items: stretch; }
+      #screen-teacher .grid { min-width: 0; }
+      #screen-teacher table { min-width: 640px; }
+      #question-nav-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      #screen-results .grid-cols-2 { grid-template-columns: 1fr; }
+      #screen-results .grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #modal-teacher-login > div, #modal-question-editor > div, #modal-student-detail > div {
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+      }
+      button, a, input, select { min-height: 42px; }
+      input[type="checkbox"], input[type="radio"] { min-height: 18px; }
+    }
+    @media print {
+      body { background: #fff !important; color: #171923 !important; }
+      .app-header { background: #fff !important; color: #171923 !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-prosecutor-navy selection:text-white">
