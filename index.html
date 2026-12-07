@@ -1969,6 +1969,26 @@
       }, 3200);
     }
 
+    function normalizeLegacyInputHints(questions) {
+      const safeHints = {
+        7: { hint: 'Введите десятичное число в сантиметрах.', placeholder: 'Введите значение...' },
+        12: { hint: 'Введите числовое значение интервала.', placeholder: 'Введите значение...' }
+      };
+      let changed = false;
+      if (!Array.isArray(questions)) return changed;
+
+      questions.forEach((question) => {
+        const safeHint = safeHints[Number(question.id)];
+        if (!safeHint || question.type !== 'input') return;
+        if (question.hint !== safeHint.hint || question.placeholder !== safeHint.placeholder) {
+          question.hint = safeHint.hint;
+          question.placeholder = safeHint.placeholder;
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
     function saveToLocalStorage() {
       try {
         localStorage.setItem(LS_KEYS.QUESTIONS, JSON.stringify(appState.questionsBank));
@@ -1995,6 +2015,7 @@
           const parsedR = JSON.parse(savedR);
           if (Array.isArray(parsedR)) appState.resultsList = parsedR;
         }
+        if (normalizeLegacyInputHints(appState.questionsBank)) saveToLocalStorage();
       } catch (e) {
         console.warn('LocalStorage read error:', e);
       }
@@ -3460,6 +3481,7 @@
         onSnapshot(questionsRef, (snap) => {
           if (snap.exists() && Array.isArray(snap.data().items) && snap.data().items.length > 0) {
             appState.questionsBank = snap.data().items;
+            normalizeLegacyInputHints(appState.questionsBank);
             saveToLocalStorage();
             updateStartScreenInfo();
             renderTeacherQuestionsList();
