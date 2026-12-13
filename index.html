@@ -2459,7 +2459,7 @@
       // Устаревший билет нельзя исправлять заменой вариантов по индексам:
       // это может превратить сохранённый ответ в другой. Требуется новая попытка.
       if (hasOutdatedQuestions(session)) {
-        try { localStorage.setItem('prosecutor_gost2025_session_before_v4', JSON.stringify(session)); } catch(e) { console.warn(e); }
+        try { localStorage.setItem('prosecutor_gost2025_session_before_v5', JSON.stringify(session)); } catch(e) { console.warn(e); }
         clearSession();
         const notice = document.getElementById('bank-revision-notice');
         notice.textContent = 'Прежняя незавершённая попытка содержит устаревшие задания. Начните новый тест по исправленному банку (редакция 5).';
@@ -4050,7 +4050,7 @@
       }
       if (GOST_CORRECTED_IDS.has(Number(q.id))) {
         if (questionContent(q) !== questionContent(DEFAULT_BY_ID.get(Number(q.id)))) {
-          if (!confirm('Вы изменяете проверенное задание ГОСТ (редакция 4). Сохранить свою редакцию вместо эталонной?')) return;
+          if (!confirm('Вы изменяете проверенное задание ГОСТ. Сохранить свою редакцию вместо эталонной?')) return;
           q.gostEditedRevision = GOST_EDITOR_REVISION;
         } else {
           delete q.gostEditedRevision;
