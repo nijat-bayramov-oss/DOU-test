@@ -2873,6 +2873,12 @@
       document.getElementById('btn-next').classList.toggle('hidden', appState.currentIndex === total - 1);
     }
 
+    // Переход к другому заданию должен начинаться с заголовка вопроса.
+    // На телефоне без прокрутки вверх следующий вопрос открывался «с середины».
+    function scrollQuizToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function renderNavGrid() {
       const grid = document.getElementById('question-nav-grid');
       grid.innerHTML = '';
@@ -2885,6 +2891,7 @@
         btn.addEventListener('click', () => {
           document.getElementById('quiz-warning-box').classList.add('hidden');
           renderQuestion(idx);
+          scrollQuizToTop();
         });
         grid.appendChild(btn);
       });
@@ -3071,6 +3078,7 @@
       if (appState.currentIndex > 0) {
         document.getElementById('quiz-warning-box').classList.add('hidden');
         renderQuestion(appState.currentIndex - 1);
+        scrollQuizToTop();
       }
     });
 
@@ -3078,6 +3086,7 @@
       if (appState.currentIndex < appState.activeQuizQuestions.length - 1) {
         document.getElementById('quiz-warning-box').classList.add('hidden');
         renderQuestion(appState.currentIndex + 1);
+        scrollQuizToTop();
       }
     });
 
@@ -3115,6 +3124,7 @@
         if (appState.currentIndex < appState.activeQuizQuestions.length - 1) {
           document.getElementById('quiz-warning-box').classList.add('hidden');
           renderQuestion(appState.currentIndex + 1);
+          scrollQuizToTop();
         }
         return;
       }
@@ -3123,6 +3133,7 @@
         if (appState.currentIndex > 0) {
           document.getElementById('quiz-warning-box').classList.add('hidden');
           renderQuestion(appState.currentIndex - 1);
+          scrollQuizToTop();
         }
         return;
       }
