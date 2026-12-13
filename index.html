@@ -826,11 +826,11 @@
                 Шкала выставления итоговой оценки
               </div>
                 <div class="flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900">
-                  <span class="font-medium">90% и выше</span>
+                  <span class="font-medium">85% и выше</span>
                   <span class="font-bold">Оценка «5» (Отлично)</span>
                 </div>
                 <div class="flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-900">
-                  <span class="font-medium">от 70% до 89,9%</span>
+                  <span class="font-medium">от 70% до 84,9%</span>
                   <span class="font-bold">Оценка «4» (Хорошо)</span>
                 </div>
                 <div class="flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">
@@ -3245,7 +3245,7 @@
     function calculateGrade(percentage) {
       if (percentage < 50) return { grade: '2', label: 'Неудовлетворительно', cardClass: 'bg-red-50 border-red-300 text-red-900' };
       if (percentage < 70) return { grade: '3', label: 'Удовлетворительно', cardClass: 'bg-amber-50 border-amber-300 text-amber-900' };
-      if (percentage < 90) return { grade: '4', label: 'Хорошо', cardClass: 'bg-blue-50 border-blue-300 text-blue-900' };
+      if (percentage < 85) return { grade: '4', label: 'Хорошо', cardClass: 'bg-blue-50 border-blue-300 text-blue-900' };
       return { grade: '5', label: 'Отлично', cardClass: 'bg-emerald-50 border-emerald-400 text-emerald-900' };
     }
 
