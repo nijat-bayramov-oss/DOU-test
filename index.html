@@ -4010,6 +4010,7 @@
           integrityLastActivity,
           integrityIdleCounted,
           awayStart: appState.awayStart || null,
+          quizPanelCollapsed: Boolean(document.getElementById('quiz-panel') && document.getElementById('quiz-panel').classList.contains('is-collapsed')),
           savedAt: Date.now()
         }));
       } catch (e) { /* переполнение хранилища — не критично */ }
@@ -4100,8 +4101,7 @@
       document.getElementById('total-q-num-2').textContent = questions.length;
 
       renderNavGrid();
-      appState.quizPanelManual = null;
-      setQuizPanelCollapsed(false, false);
+      setQuizPanelCollapsed(Boolean(session.quizPanelCollapsed), false);
       renderQuestion(appState.currentIndex);
       showScreen('quiz');
       startQuizTimer();
@@ -4858,13 +4858,14 @@
       const panel = document.getElementById('quiz-panel');
       if (!panel) return;
       setQuizPanelCollapsed(!panel.classList.contains('is-collapsed'), true);
+      if (quizAttemptActive()) saveSession();
     });
 
     // Переход к другому заданию должен начинаться с заголовка вопроса.
     // На телефоне без прокрутки вверх следующий вопрос открывался «с середины».
     function scrollQuizToTop() {
-      appState.quizPanelManual = null;
-      setQuizPanelCollapsed(false, false);
+      // Состояние панели не меняем: свёрнутая карта вопросов остаётся свёрнутой
+      // до тех пор, пока студент сам не нажмёт «Развернуть».
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -7694,17 +7695,6 @@
     const appHeader = document.getElementById('app-header');
     window.addEventListener('scroll', () => {
       if (appHeader) appHeader.classList.toggle('is-scrolled', window.scrollY > 8);
-      const quizVisible = screens.quiz && !screens.quiz.classList.contains('hidden');
-      if (!quizVisible) return;
-      const panel = document.getElementById('quiz-panel');
-      if (!panel) return;
-      const collapsed = panel.classList.contains('is-collapsed');
-      const manual = appState.quizPanelManual;
-      if (manual !== 'expanded' && !manual && !collapsed && window.scrollY > 130) {
-        setQuizPanelCollapsed(true, false);
-      } else if (manual !== 'collapsed' && !manual && collapsed && window.scrollY < 30) {
-        setQuizPanelCollapsed(false, false);
-      }
     }, { passive: true });
 
     // Запуск инициализации при загрузке
