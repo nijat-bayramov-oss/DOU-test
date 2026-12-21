@@ -442,6 +442,21 @@
     .quiz-lock-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, .78); display: flex; align-items: center; justify-content: center; padding: 16px; }
     .quiz-lock-overlay.hidden { display: none !important; }
     .review-disabled { opacity: .45; pointer-events: none; }
+    #quiz-panel {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      transition: padding .2s ease, box-shadow .2s ease;
+    }
+    #quiz-panel.is-collapsed {
+      padding-top: .65rem;
+      padding-bottom: .65rem;
+    }
+    #quiz-panel.is-collapsed .quiz-panel-head { margin-bottom: 0 !important; }
+    #quiz-panel.is-collapsed .quiz-panel-extra { display: none !important; }
+    @media (max-width: 800px) {
+      #quiz-panel { top: 64px; }
+    }
     @media print {
       body.print-blocked * { visibility: hidden !important; }
       body.print-blocked::after { content: "Печать недоступна до разрешения преподавателя"; visibility: visible; position: fixed; inset: 20px; font-size: 16px; color: #111; }
@@ -973,9 +988,9 @@
     <!-- =================================================================== -->
     <section id="screen-quiz" class="hidden fade-in max-w-5xl mx-auto space-y-6">
       
-      <!-- Панель прогресса и быстрой навигации по 43 вопросам -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 sticky top-[72px] z-30">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <!-- Панель прогресса и быстрой навигации по вопросам (закреплена, сворачивается) -->
+      <div id="quiz-panel" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="quiz-panel-head flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="text-sm font-bold text-prosecutor-navy">
             Вопрос <span id="current-q-num">1</span> из <span id="total-q-num">43</span>
             <span id="question-type-badge" class="ml-1.5 inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
@@ -998,20 +1013,31 @@
               </svg>
               Карта вопросов
             </button>
+            <button
+              type="button"
+              id="btn-toggle-quiz-panel"
+              aria-expanded="true"
+              aria-controls="quiz-panel-extra"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-prosecutor-navy text-xs font-bold border border-slate-200 cursor-pointer"
+            >
+              <span id="quiz-panel-toggle-label">Свернуть</span>
+            </button>
           </div>
         </div>
 
-        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3 md:mb-4">
-          <div id="progress-bar-fill" class="h-full bg-prosecutor-navy transition-all duration-300 rounded-full" style="width: 3%;"></div>
-        </div>
+        <div id="quiz-panel-extra" class="quiz-panel-extra">
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3 md:mb-4">
+            <div id="progress-bar-fill" class="h-full bg-prosecutor-navy transition-all duration-300 rounded-full" style="width: 3%;"></div>
+          </div>
 
-        <div id="question-nav-grid" class="hidden md:flex flex-wrap gap-1.5">
-          <!-- Кнопки номеров 1..43 генерируются через JS -->
-        </div>
-        <div class="hidden md:flex items-center gap-4 mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
-          <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-prosecutor-navy inline-block"></i>Текущий</span>
-          <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-emerald-50 border border-emerald-300 inline-block"></i>Есть ответ</span>
-          <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-slate-50 border border-slate-200 inline-block"></i>Без ответа</span>
+          <div id="question-nav-grid" class="hidden md:flex flex-wrap gap-1.5">
+            <!-- Кнопки номеров генерируются через JS -->
+          </div>
+          <div class="hidden md:flex items-center gap-4 mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+            <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-prosecutor-navy inline-block"></i>Текущий</span>
+            <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-emerald-50 border border-emerald-300 inline-block"></i>Есть ответ</span>
+            <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-slate-50 border border-slate-200 inline-block"></i>Без ответа</span>
+          </div>
         </div>
       </div>
 
@@ -4074,6 +4100,8 @@
       document.getElementById('total-q-num-2').textContent = questions.length;
 
       renderNavGrid();
+      appState.quizPanelManual = null;
+      setQuizPanelCollapsed(false, false);
       renderQuestion(appState.currentIndex);
       showScreen('quiz');
       startQuizTimer();
@@ -4751,6 +4779,8 @@
       appState.reviewRenderedFor = null; appState.currentReviewRecord = null;
       document.getElementById('total-q-num').textContent = appState.activeQuizQuestions.length;
       document.getElementById('total-q-num-2').textContent = appState.activeQuizQuestions.length;
+      appState.quizPanelManual = null;
+      setQuizPanelCollapsed(false, false);
       renderNavGrid();
       renderQuestion(0);
       showScreen('quiz');
@@ -4813,9 +4843,28 @@
       document.getElementById('btn-next').classList.toggle('hidden', appState.currentIndex === total - 1);
     }
 
+    function setQuizPanelCollapsed(collapsed, manual) {
+      const panel = document.getElementById('quiz-panel');
+      if (!panel) return;
+      const isCollapsed = Boolean(collapsed);
+      panel.classList.toggle('is-collapsed', isCollapsed);
+      const btn = document.getElementById('btn-toggle-quiz-panel');
+      if (btn) btn.setAttribute('aria-expanded', String(!isCollapsed));
+      const label = document.getElementById('quiz-panel-toggle-label');
+      if (label) label.textContent = isCollapsed ? 'Развернуть' : 'Свернуть';
+      if (manual === true) appState.quizPanelManual = isCollapsed ? 'collapsed' : 'expanded';
+    }
+    document.getElementById('btn-toggle-quiz-panel').addEventListener('click', () => {
+      const panel = document.getElementById('quiz-panel');
+      if (!panel) return;
+      setQuizPanelCollapsed(!panel.classList.contains('is-collapsed'), true);
+    });
+
     // Переход к другому заданию должен начинаться с заголовка вопроса.
     // На телефоне без прокрутки вверх следующий вопрос открывался «с середины».
     function scrollQuizToTop() {
+      appState.quizPanelManual = null;
+      setQuizPanelCollapsed(false, false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -7645,6 +7694,17 @@
     const appHeader = document.getElementById('app-header');
     window.addEventListener('scroll', () => {
       if (appHeader) appHeader.classList.toggle('is-scrolled', window.scrollY > 8);
+      const quizVisible = screens.quiz && !screens.quiz.classList.contains('hidden');
+      if (!quizVisible) return;
+      const panel = document.getElementById('quiz-panel');
+      if (!panel) return;
+      const collapsed = panel.classList.contains('is-collapsed');
+      const manual = appState.quizPanelManual;
+      if (manual !== 'expanded' && !manual && !collapsed && window.scrollY > 130) {
+        setQuizPanelCollapsed(true, false);
+      } else if (manual !== 'collapsed' && !manual && collapsed && window.scrollY < 30) {
+        setQuizPanelCollapsed(false, false);
+      }
     }, { passive: true });
 
     // Запуск инициализации при загрузке
