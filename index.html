@@ -177,12 +177,6 @@
     .app-header .border-prosecutor-gold { border-color: var(--ui-orange) !important; }
     main { width: 100%; }
     #screen-register, #screen-quiz, #screen-results, #screen-teacher { width: min(100%, 1180px); }
-    #screen-register > div, #screen-quiz > div, #screen-results > div,
-    #screen-teacher > div, #teacher-tab-journal > div, #teacher-tab-questions > div,
-    #teacher-tab-settings > div {
-      border-color: var(--ui-line);
-      box-shadow: var(--ui-shadow);
-    }
     #screen-register .bg-white, #screen-quiz .bg-white, #screen-results .bg-white,
     #screen-teacher .bg-white, #teacher-tab-journal .bg-white,
     #teacher-tab-questions .bg-white, #teacher-tab-settings .bg-white,
@@ -301,9 +295,7 @@
     .app-header .border-prosecutor-gold { border-color: rgba(18, 184, 197, .7) !important; }
     main { width: 100%; max-width: 1560px !important; }
     #screen-register, #screen-quiz, #screen-results, #screen-teacher { width: min(100%, 1480px); }
-    #screen-register > div, #screen-quiz > div, #screen-results > div,
-    #screen-teacher > div, #teacher-tab-journal > div, #teacher-tab-questions > div,
-    #teacher-tab-settings > div, #modal-teacher-login .bg-white,
+    #modal-teacher-login .bg-white,
     #modal-question-editor .bg-white, #modal-student-detail .bg-white {
       border-color: #DCE8F1 !important;
       border-radius: 18px;
@@ -3648,7 +3640,7 @@
       sessionRestored: false,
       attemptId: null, attemptSettings: null, teacherLoggedIn: false,
       authUser: null, authReadOnly: false, firebaseAuth: null,
-      exitCount: 0, codeUnlockedExitCount: -1, quizBlock: null, awayStart: null,
+      exitCount: 0, codeUnlockedExitCount: -1, quizBlock: null, awayStart: null, restoredAwayExit: false, restoredExitPending: false,
       tabId: 'tab_' + Math.random().toString(36).slice(2), tabOwner: false, tabHeartbeat: null, broadcast: null,
       pendingStart: null, currentReviewRecord: null, reviewRenderedFor: null,
       cloudReady: false, cloudResults: [], localResults: [], configDirty: {questions:false, settings:false, answerKey:false}
@@ -3991,6 +3983,7 @@
           integritySeen: [...integritySeen],
           integrityLastActivity,
           integrityIdleCounted,
+          awayStart: appState.awayStart || null,
           savedAt: Date.now()
         }));
       } catch (e) { /* переполнение хранилища — не критично */ }
@@ -4061,6 +4054,16 @@
       appState.isSubmitting = false;
       appState.exitCount = Number(session.exitCount) || 0;
       appState.codeUnlockedExitCount = Number.isInteger(session.codeUnlockedExitCount) ? session.codeUnlockedExitCount : -1;
+      appState.awayStart = null;
+      appState.restoredAwayExit = false;
+      appState.restoredExitPending = false;
+      const awayAt = Number(session.awayStart) || 0;
+      const graceMs = Number(session.attemptSettings?.exitGraceMs ?? 2000) || 2000;
+      if (awayAt && Date.now() - awayAt >= graceMs) {
+        appState.exitCount += 1;
+        appState.restoredAwayExit = true;
+        appState.restoredExitPending = true;
+      }
       initIntegrity(session);
 
       document.getElementById('header-student-name').textContent = appState.student.fullName;
@@ -4519,7 +4522,7 @@
       list.innerHTML = '';
       local.slice(0, 10).forEach(rec => {
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs';
+        row.className = 'flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm leading-relaxed';
         row.innerHTML = `<span class="min-w-0 truncate">${esc(rec.dateStr || '')} • ${esc(rec.assessment || 'Основной срез')} • оценка ${esc(rec.grade)}</span><button type="button" class="btn-open-my-result px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold cursor-pointer shrink-0">Открыть</button>`;
         row.querySelector('.btn-open-my-result').addEventListener('click', () => showStoredResult(rec));
         list.appendChild(row);
@@ -5054,9 +5057,10 @@
     // 1..9 — выбор варианта ответа в текущем задании
     document.addEventListener('keydown', (e) => {
       if (screens.quiz.classList.contains('hidden')) return;
-      const tag = (e.target.tagName || '').toLowerCase();
-      if (tag === 'input' && e.target.type === 'text') return;
-      if (tag === 'textarea' || tag === 'select') return;
+      if (appState.quizBlock) return;
+      const t = e.target;
+      const tag = ((t && t.tagName) || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable)) return;
 
       if (e.key === 'ArrowRight') {
         e.preventDefault();
@@ -7239,7 +7243,7 @@
     function onQuizAway() {
       if (!quizAttemptActive() || appState.quizBlock) return;
       if (!attemptSetting('trackExits', true)) return;
-      if (appState.awayStart == null) appState.awayStart = Date.now();
+      if (appState.awayStart == null) { appState.awayStart = Date.now(); saveSession(); }
     }
     function onQuizReturn() {
       if (appState.awayStart == null) return;
@@ -7452,10 +7456,33 @@
         claimTabLock();
       }
     }
+    function restoreExitLockIfNeeded() {
+      if (!quizAttemptActive()) return;
+      const autoLimit = Number(attemptSetting('autoSubmitExits', 0)) || 0;
+      if (appState.restoredAwayExit && autoLimit > 0 && appState.exitCount >= autoLimit) {
+        appState.restoredAwayExit = false; appState.restoredExitPending = false;
+        showToast('Тест завершён: превышен лимит выходов со страницы.', 'error');
+        evaluateAndShowResults(false, 'exits');
+        return;
+      }
+      if (appState.quizBlock) return;
+      const codeAfter = Number(attemptSetting('requireCodeAfterExits', 0)) || 0;
+      if (codeAfter > 0 && appState.exitCount >= codeAfter && appState.codeUnlockedExitCount < appState.exitCount) {
+        appState.restoredExitPending = false;
+        showCodeLock(`Требуется код преподавателя. Выходов: ${appState.exitCount}`, 'Требуется код преподавателя', 'exitLock');
+        return;
+      }
+      if (appState.restoredExitPending) {
+        appState.restoredExitPending = false;
+        showExitWarning(appState.exitCount);
+      }
+      appState.restoredAwayExit = false;
+    }
     function initQuizGuards() {
       closeQuizBlockingOverlays();
       appState.awayStart = null;
       setupTabLock();
+      restoreExitLockIfNeeded();
     }
     window.addEventListener('pagehide', () => {
       if (appState.tabOwner) {
